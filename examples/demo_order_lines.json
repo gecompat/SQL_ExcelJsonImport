@@ -1,0 +1,29 @@
+[
+  {
+    "OrderNumber": "DEMO-1001",
+    "LineNumber": 1,
+    "ProductCode": "CONTOSO-CHAIR",
+    "Quantity": 2,
+    "UnitPrice": 129.9,
+    "OrderDate": "2026-07-01",
+    "Note": "synthetic demo row"
+  },
+  {
+    "OrderNumber": "DEMO-1001",
+    "LineNumber": 2,
+    "ProductCode": "FABRIKAM-DESK",
+    "Quantity": 1,
+    "UnitPrice": 349.5,
+    "OrderDate": "2026-07-01",
+    "Note": "synthetic demo row"
+  },
+  {
+    "OrderNumber": "DEMO-1002",
+    "LineNumber": 1,
+    "ProductCode": "CONTOSO-LAMP",
+    "Quantity": 3.5,
+    "UnitPrice": 24.75,
+    "OrderDate": "2026-07-02",
+    "Note": null
+  }
+]

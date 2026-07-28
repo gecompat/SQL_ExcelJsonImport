@@ -1,0 +1,27 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.udl
+*.dsn
+
+# Excel runtime and temporary files
+~$*.xls*
+*.xlk
+
+# Generated output
+artifacts/
+coverage/
+*.log
+*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

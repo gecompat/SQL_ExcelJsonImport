@@ -1,0 +1,87 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Validate repository
+        run: python3 tests/static/validate_repository.py
+
+      - name: Start temporary SQL Server
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          sql_password="$(
+            python3 -c 'import secrets; print("Aa1!" + secrets.token_urlsafe(24))'
+          )"
+          echo "::add-mask::$sql_password"
+          echo "SQL_TEST_PASSWORD=$sql_password" >> "$GITHUB_ENV"
+
+          docker run --detach \
+            --name sql-excel-json-import-test \
+            --env ACCEPT_EULA=Y \
+            --env MSSQL_SA_PASSWORD="$sql_password" \
+            --volume "$GITHUB_WORKSPACE:/work:ro" \
+            mcr.microsoft.com/mssql/server:2022-latest
+
+          sqlcmd_path="/opt/mssql-tools18/bin/sqlcmd"
+
+          for attempt in {1..60}; do
+            if docker exec sql-excel-json-import-test \
+              "$sqlcmd_path" \
+              -S localhost \
+              -U sa \
+              -P "$sql_password" \
+              -C \
+              -Q "SELECT 1" >/dev/null 2>&1; then
+              echo "SQLCMD_PATH=$sqlcmd_path" >> "$GITHUB_ENV"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          docker logs sql-excel-json-import-test
+          exit 1
+
+      - name: Run SQL integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker exec sql-excel-json-import-test \
+            "$SQLCMD_PATH" \
+            -S localhost \
+            -U sa \
+            -P "$SQL_TEST_PASSWORD" \
+            -C \
+            -b \
+            -Q "CREATE DATABASE ExcelJsonImportTest;"
+
+          docker exec --workdir /work sql-excel-json-import-test \
+            "$SQLCMD_PATH" \
+            -S localhost \
+            -U sa \
+            -P "$SQL_TEST_PASSWORD" \
+            -C \
+            -b \
+            -d ExcelJsonImportTest \
+            -i tests/sql/run_all.sql
+
+      - name: Remove temporary SQL Server
+        if: always()
+        run: docker rm --force sql-excel-json-import-test >/dev/null 2>&1 || true
