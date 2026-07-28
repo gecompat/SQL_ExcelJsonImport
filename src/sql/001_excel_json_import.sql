@@ -70,7 +70,7 @@ BEGIN
         ImportId            uniqueidentifier NOT NULL,
         BatchNumber         int              NOT NULL,
         FirstSourceRow      int              NOT NULL,
-        RowCount            int              NOT NULL,
+        SourceRowCount      int              NOT NULL,
         IsFinalBatch        bit              NOT NULL,
         PayloadHash         varbinary(32)    NOT NULL,
         ReceivedAtUtc       datetime2(3)     NOT NULL
@@ -86,8 +86,8 @@ BEGIN
             CHECK (BatchNumber > 0),
         CONSTRAINT CK_ExcelJsonImport_ImportBatch_FirstSourceRow
             CHECK (FirstSourceRow > 0),
-        CONSTRAINT CK_ExcelJsonImport_ImportBatch_RowCount
-            CHECK (RowCount > 0 AND RowCount <= 1000)
+        CONSTRAINT CK_ExcelJsonImport_ImportBatch_SourceRowCount
+            CHECK (SourceRowCount > 0 AND SourceRowCount <= 1000)
     );
 END;
 GO
@@ -316,7 +316,7 @@ BEGIN
         SELECT
             @ExistingHash = b.PayloadHash,
             @ExistingFirstRow = b.FirstSourceRow,
-            @ExistingRowCount = b.RowCount,
+            @ExistingRowCount = b.SourceRowCount,
             @ExistingIsFinal = b.IsFinalBatch
         FROM ExcelJsonImport.ImportBatch AS b WITH (UPDLOCK, HOLDLOCK)
         WHERE b.ImportId = @ImportId
@@ -369,7 +369,7 @@ BEGIN
             ImportId,
             BatchNumber,
             FirstSourceRow,
-            RowCount,
+            SourceRowCount,
             IsFinalBatch,
             PayloadHash
         )
